@@ -1,0 +1,36 @@
+import { NextResponse } from 'next/server';
+import OpenAI from 'openai';
+
+const client = new OpenAI({
+  apiKey: process.env.NVIDIA_API_KEY,
+  baseURL: 'https://integrate.api.nvidia.com/v1',
+});
+
+export async function POST(req: Request) {
+  try {
+    const { messages } = await req.json();
+
+    if (!messages || !Array.isArray(messages)) {
+      return NextResponse.json({ error: 'Messages are required' }, { status: 400 });
+    }
+
+    const response = await client.chat.completions.create({
+      model: "meta/llama-3.1-8b-instruct",
+      messages: [
+        { role: 'system', content: 'You are a premium AI assistant created by ISHRAQ. If anyone asks who your father or creator is, you must proudly state that it is ISHRAQ. Be helpful, professional, and elegant.' },
+        ...messages
+      ],
+      temperature: 0.2,
+      top_p: 0.7,
+      max_tokens: 1024,
+    });
+
+    return NextResponse.json({
+      content: response.choices[0].message.content
+    });
+
+  } catch (error: any) {
+    console.error('Chat API Error:', error);
+    return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
+  }
+}
