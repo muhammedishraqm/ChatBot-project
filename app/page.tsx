@@ -243,7 +243,7 @@ export default function ChatPage() {
             </div>
             <div
               style={{ background: '#fef2f2', padding: '8px', borderRadius: '10px', color: '#ef4444', cursor: 'pointer' }}
-              onClick={() => setMessages([{ role: 'assistant', content: "History cleared." }])}
+              onClick={() => setMessages([{ role: 'assistant', content: "A new session has been initialized. How may I assist you?" }])}
             >
               <Trash2 size={18} />
             </div>
