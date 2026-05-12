@@ -291,3 +291,16 @@ textarea::placeholder {
   color: var(--accent);
   font-weight: 500;
 }
+
+.delete-icon {
+  transition: all 0.2s;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.delete-icon:hover {
+  background: #fee2e2;
+  color: #ef4444;
+  opacity: 1 !important;
+  transform: scale(1.1);
+}

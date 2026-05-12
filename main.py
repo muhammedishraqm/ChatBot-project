@@ -56,23 +56,29 @@ def chat():
 
             # Get response from NVIDIA with a spinner
             with console.status("[bold blue]Thinking...", spinner="dots"):
-                response = client.chat.completions.create(
+                stream = client.chat.completions.create(
                     model="meta/llama-3.1-8b-instruct",
                     messages=messages,
                     temperature=0.2,
                     top_p=0.7,
                     max_tokens=1024,
+                    stream=True
                 )
 
-            # Extract the response text
-            bot_response = response.choices[0].message.content
-            
             console.print("\n[bold sky_blue1]Assistant:[/]")
-            console.print(Markdown(bot_response))
+            
+            bot_response = ""
+            with Live(Markdown(""), refresh_per_second=10) as live:
+                for chunk in stream:
+                    if chunk.choices[0].delta.content:
+                        bot_response += chunk.choices[0].delta.content
+                        live.update(Markdown(bot_response))
+            
             console.print("-" * 50 + "\n")
 
             # Add bot response to history
             messages.append({"role": "assistant", "content": bot_response})
+
 
         except KeyboardInterrupt:
             console.print("\n[bold yellow]Bot:[/] Session ended. Goodbye! 👋")

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import OpenAI from 'openai';
 
+export const runtime = 'edge';
+
 export async function POST(req: Request) {
   try {
     const { messages } = await req.json();
@@ -14,7 +16,7 @@ export async function POST(req: Request) {
       baseURL: 'https://integrate.api.nvidia.com/v1',
     });
 
-    const response = await client.chat.completions.create({
+    const stream = await client.chat.completions.create({
       model: "meta/llama-3.1-8b-instruct",
       messages: [
         { role: 'system', content: 'You are a premium AI assistant created by ISHRAQ. If anyone asks who your father or creator is, you must proudly state that it is ISHRAQ. Be helpful, professional, and elegant.' },
@@ -23,10 +25,27 @@ export async function POST(req: Request) {
       temperature: 0.2,
       top_p: 0.7,
       max_tokens: 1024,
+      stream: true,
     });
 
-    return NextResponse.json({
-      content: response.choices[0].message.content
+    const encoder = new TextEncoder();
+    const readableStream = new ReadableStream({
+      async start(controller) {
+        for await (const chunk of stream) {
+          const content = chunk.choices[0]?.delta?.content || '';
+          if (content) {
+            controller.enqueue(encoder.encode(content));
+          }
+        }
+        controller.close();
+      },
+    });
+
+    return new Response(readableStream, {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Transfer-Encoding': 'chunked',
+      },
     });
 
   } catch (error: any) {
@@ -34,3 +53,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
   }
 }
+
